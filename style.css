@@ -320,3 +320,11 @@ kbd { display: inline-block; min-width: 20px; padding: 1px 5px; border-radius: 5
 .xg-steps { margin: 14px 0 6px; padding-left: 1.3em; line-height: 1.9; }
 .xg-steps kbd { display: inline-block; min-width: 1.6em; padding: 0 6px; border: 1px solid var(--line2); border-bottom-width: 2px;
   border-radius: 6px; background: var(--s2); font: 600 12px/1.6 inherit; text-align: center; }
+
+/* 採点画面の下部ボタンが狭い画面で折り返さないように */
+.rate-nav button, .rate-nav #r-pos { white-space: nowrap; }
+@media (max-width: 420px) {
+  .rate-nav { gap: 8px; }
+  .rate-nav .ghost, .rate-nav .cta { padding-left: 14px; padding-right: 14px; }
+  .rate-nav #skip { font-size: 12px; }
+}
