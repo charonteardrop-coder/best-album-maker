@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Best Album Maker</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="brand"><span class="disc"></span>BEST ALBUM MAKER</div>
+  <nav class="steps" id="steps">
+    <button data-step="import"><i>1</i><span>読み込む</span></button>
+    <button data-step="pick"><i>2</i><span>選ぶ</span></button>
+    <button data-step="rate"><i>3</i><span>評価する</span></button>
+    <button data-step="result"><i>4</i><span>仕上げる</span></button>
+  </nav>
+</header>
+
+<main>
+  <!-- 1. 読み込む -->
+  <section id="view-import" class="view">
+    <div class="hero">
+      <h1>あなたのベストアルバムを、<br>一枚のランキングに。</h1>
+      <p class="lead">音楽アプリのライブラリを読み込んで、聴いたアルバムを採点するだけ。</p>
+    </div>
+
+    <div class="drops">
+      <label class="drop" id="drop">
+        <input type="file" id="file" multiple accept=".xml,.json,.csv,.txt,.tsv" hidden>
+        <span class="drop-plus">＋</span>
+        <span class="drop-text"><b>ライブラリファイル</b><small>パソコンで書き出したファイルを選択 ・ ドロップ</small></span>
+      </label>
+      <label class="drop" id="shot-drop">
+        <input type="file" id="shot-file" multiple accept="image/*" hidden>
+        <span class="drop-plus"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2" width="12" height="20" rx="2.5"/><path d="M10 18h4"/></svg></span>
+        <span class="drop-text"><b>スクリーンショット</b><small>スマホの音楽アプリのアルバム一覧を撮って選択 ・ 画像は端末内で読み取ります</small></span>
+      </label>
+    </div>
+
+    <div class="shot" id="shot" hidden>
+      <div class="shot-head"><b id="shot-title"></b><button class="link" id="shot-cancel">閉じる</button></div>
+      <div class="shot-bar"><div id="shot-prog"></div></div>
+      <p class="muted small" id="shot-status"></p>
+      <ul class="shot-list" id="shot-list"></ul>
+      <div class="shot-actions"><button class="cta" id="shot-add" disabled>選んだ作品を追加</button></div>
+    </div>
+
+    <ul class="loaded" id="loaded"></ul>
+
+    <div class="players">
+      <span class="muted">書き出し方法</span>
+      <button class="pill" data-help="apple">Apple Music</button>
+      <button class="pill" data-help="spotify">Spotify</button>
+      <button class="pill" data-help="youtube">YouTube Music</button>
+      <button class="pill" data-help="csv">その他 / CSV</button>
+      <button class="pill" data-help="shot">スクショの撮り方</button>
+    </div>
+    <div class="help" id="help" hidden></div>
+
+    <details class="manual">
+      <summary>アルバムを手動で追加</summary>
+      <form id="manual" class="manual-form">
+        <input id="m-artist" placeholder="アーティスト" required>
+        <input id="m-album" placeholder="アルバム" required>
+        <input id="m-year" type="number" placeholder="リリース年" min="1900" max="2100">
+        <button class="btn">追加</button>
+      </form>
+    </details>
+
+    <div class="actions">
+      <button class="link danger" id="reset">すべてリセット</button>
+      <button class="cta" data-goto="pick">アルバムを選ぶ →</button>
+    </div>
+  </section>
+
+  <!-- 2. 選ぶ -->
+  <section id="view-pick" class="view">
+    <div class="sentence">
+      <select id="year"></select>
+      <span>に</span>
+      <select id="basis">
+        <option value="release">リリースされた</option>
+        <option value="added">ライブラリに追加した</option>
+        <option value="played">再生した</option>
+      </select>
+      <span>作品</span>
+    </div>
+    <div class="toolbar">
+      <div class="chips" id="kinds"></div>
+      <div class="tools">
+        <input id="q" type="search" placeholder="検索">
+        <select id="sort" class="mini">
+          <option value="plays">再生回数順</option>
+          <option value="artist">アーティスト順</option>
+          <option value="year">新しい順</option>
+        </select>
+      </div>
+    </div>
+    <div class="countline">
+      <span id="pick-count"></span>
+      <span class="grow"></span>
+      <button class="link" id="sel-all">すべて選ぶ</button>
+      <button class="link" id="sel-none">すべて外す</button>
+    </div>
+    <div class="grid" id="grid"></div>
+    <div class="dock">
+      <span id="pick-dock" class="muted"></span>
+      <button class="cta" data-goto="rate">評価をはじめる →</button>
+    </div>
+  </section>
+
+  <!-- 3. 評価する -->
+  <section id="view-rate" class="view">
+    <div class="empty" id="rate-empty" hidden></div>
+    <div id="rate-body">
+      <div class="rate">
+        <div class="rate-left">
+          <button class="cover" id="r-cover" title="ジャケットを変更"></button>
+          <div class="r-artist" id="r-artist"></div>
+          <h2 class="r-album" id="r-album"></h2>
+          <div class="r-info muted" id="r-info"></div>
+          <div class="r-total"><b id="r-total">—</b><span>/ 50</span></div>
+        </div>
+        <div class="rate-right" id="criteria"></div>
+      </div>
+      <div class="rate-nav">
+        <button class="ghost" id="prev">← 前へ</button>
+        <span class="muted" id="r-pos"></span>
+        <span class="grow"></span>
+        <button class="link" id="skip">ランキングから外す</button>
+        <button class="cta" id="next">次へ →</button>
+      </div>
+      <div class="strip" id="strip"></div>
+      <p class="kbd muted"><kbd>1</kbd>〜<kbd>0</kbd> 採点　<kbd>↑</kbd><kbd>↓</kbd> 項目　<kbd>←</kbd><kbd>→</kbd> アルバム</p>
+    </div>
+  </section>
+
+  <!-- 4. 仕上げる -->
+  <section id="view-result" class="view">
+    <div class="result">
+      <aside class="panel">
+        <label class="field"><span>タイトル</span><input id="o-title"></label>
+        <label class="field"><span>サブタイトル</span><input id="o-sub"></label>
+        <div class="field"><span>掲載数</span>
+          <div class="seg" id="o-count">
+            <button data-v="10">10</button><button data-v="16">16</button><button data-v="20">20</button><button data-v="30">30</button><button data-v="0">全て</button>
+          </div>
+        </div>
+        <div class="field"><span>テーマ</span>
+          <div class="seg" id="o-theme"><button data-v="paper">ペーパー</button><button data-v="dark">ダーク</button></div>
+        </div>
+        <div class="out-actions">
+          <a class="cta disabled" id="dl" download="best-albums.png">PNGを保存</a>
+          <button class="xbtn disabled" id="share-x" aria-label="Xで共有"><svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>で共有</button>
+        </div>
+        <p class="muted small" id="o-status"></p>
+        <div id="o-missing"></div>
+      </aside>
+      <div class="preview" id="preview"><img id="o-img" alt="ランキング画像"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ジャケット選択 -->
+<div class="modal" id="picker" hidden>
+  <div class="sheet">
+    <div class="sheet-head">
+      <div><b>ジャケットを選ぶ</b><span class="muted" id="pk-name"></span></div>
+      <button class="x" id="pk-close" aria-label="閉じる">×</button>
+    </div>
+    <p class="muted small" id="pk-status"></p>
+    <div class="pk-grid" id="pk-grid"></div>
+    <div class="pk-actions">
+      <label class="ghost">画像をアップロード<input type="file" id="pk-file" accept="image/*" hidden></label>
+      <form id="pk-url"><input id="pk-url-in" placeholder="画像のURLを貼り付け"><button class="ghost">使う</button></form>
+    </div>
+    <p class="muted small">画像ファイルをこのウィンドウにドロップしてもOK</p>
+  </div>
+</div>
+<!-- Xに投稿 -->
+<div class="modal" id="xpost" hidden>
+  <div class="sheet xsheet">
+    <div class="sheet-head">
+      <div><b>X に投稿</b><span class="muted" id="xp-account"></span></div>
+      <button class="x" id="xp-close" aria-label="閉じる">×</button>
+    </div>
+    <div class="xp-body">
+      <img id="xp-img" alt="投稿する画像">
+      <div class="xp-text">
+        <textarea id="xp-text" rows="7"></textarea>
+        <div class="xp-count"><span id="xp-count"></span></div>
+      </div>
+    </div>
+    <p class="small" id="xp-msg"></p>
+    <div class="xp-actions">
+      <button class="link" id="xp-fallback">連携せずに投稿画面を開く</button>
+      <span class="grow"></span>
+      <button class="ghost" id="xp-connect" hidden>X と連携する</button>
+      <button class="xbtn" id="xp-send" hidden>投稿する</button>
+    </div>
+    <p class="muted small xp-foot" id="xp-foot"></p>
+  </div>
+</div>
+<div class="modal" id="xguide" hidden>
+  <div class="sheet xsheet xguide">
+    <div class="sheet-head">
+      <div><b id="xg-title">画像をコピーしました</b></div>
+      <button class="x" id="xg-close" aria-label="閉じる">×</button>
+    </div>
+    <img id="xg-img" alt="">
+    <ol class="xg-steps">
+      <li>下のボタンで X の投稿画面を開く（文章は入力済み）</li>
+      <li>本文をクリックして <kbd id="xg-key">⌘</kbd> + <kbd>V</kbd> で画像を貼り付け</li>
+      <li>「ポストする」</li>
+    </ol>
+    <p class="muted small">X の仕様で、パソコンでは画像を自動で添付できないため貼り付けが必要です。</p>
+    <div class="xp-actions"><span class="grow"></span><button class="xbtn" id="xg-open">X の投稿画面を開く</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script src="app.js"></script>
+<script src="screenshot.js"></script>
+</body>
+</html>
